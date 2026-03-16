@@ -1,0 +1,131 @@
+<template>
+  <div>
+    <div class="f-header">
+      <span class="logo">
+        <el-icon>
+          <Promotion />
+        </el-icon>
+        后台管理系统
+      </span>
+
+      <el-tooltip class="box-item" effect="dark" content="菜单收起" placement="bottom">
+        <el-icon class="icon-btn" @click="$store.commit('SET_ASIDEWIDTH')">
+        <Fold v-if="$store.state.asideWidth === '250px'" />
+        <Expand v-else />
+        </el-icon>
+      </el-tooltip>
+
+
+      <el-tooltip class="box-item" effect="dark" content="刷新页面" placement="bottom">
+        <el-icon class="icon-btn" @click="handleRefresh">
+          <Refresh />
+        </el-icon>
+      </el-tooltip>
+      <div class="ml-auto flex items-center mr-2">
+        <el-tooltip effect="dark" content="全屏" placement="bottom">
+          <el-icon class="icon-btn" @click="toggle">
+            <FullScreen v-if="!isFullscreen" />
+            <aim v-else />
+          </el-icon>
+        </el-tooltip>
+        <!-- 下拉菜单 -->
+        <el-avatar class="mr-2" :size="25" :src="$store.state.user.avatar" />
+        <el-dropdown class="dropdown" @command="handleCommand">
+          <span class="flex items-center text-light-50">
+            {{$store.state.user.username}}
+            <el-icon class="el-icon">
+              <arrow-down />
+            </el-icon>
+          </span>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="rePassword">修改密码</el-dropdown-item>
+              <el-dropdown-item command="logout">退出登录</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </div>
+    </div>
+    <form-drawer ref="formDrawerRef" title="修改密码" @submit="onSubmit" destroyOnClose size="40%">
+      <el-form ref="formRef" :rules="rules" :model="form" label-width="80px" size="small">
+        <el-form-item prop="oldpassword" label="旧密码">
+          <el-input v-model="form.oldpassword" placeholder="请输入旧密码"></el-input>
+        </el-form-item>
+        <el-form-item prop="password" label="新密码">
+          <el-input type="password" v-model="form.password" placeholder="请输入密码" show-password></el-input>
+        </el-form-item>
+        <el-form-item prop="repassword" label="确认密码">
+          <el-input type="password" v-model="form.repassword" placeholder="请输入确认密码" show-password></el-input>
+        </el-form-item>
+      </el-form>
+    </form-drawer>
+  </div>
+</template>
+
+<script setup>
+
+import FormDrawer from "~/components/FormDrawer.vue";
+import { useFullscreen } from "@vueuse/core";
+import { useRePassword,useLogout } from "~/composables/useManager";
+
+const {
+  formDrawerRef,
+  formRef,
+  form,
+  rules,
+  onSubmit,
+  openRePasswordForm
+} = useRePassword();
+
+const {
+  handleLogout
+} = useLogout();
+
+const { isFullscreen, toggle } = useFullscreen();
+
+const handleCommand = command => {
+  console.log(command);
+  switch (command) {
+    case "logout":
+      handleLogout();
+      break;
+    case "rePassword":
+      openRePasswordForm();
+      break;
+  }
+};
+
+function handleRefresh() {
+  location.reload();
+}
+</script>
+
+<style lang="postcss" scoped>
+.f-header {
+  @apply flex bg-indigo-500 text-light-50 fixed top-0 left-0 right-0 items-center;
+  height: 64px;
+  z-index: 1000;
+}
+
+.logo {
+  width: 250px;
+  @apply flex items-center justify-center text-xl font-thin;
+}
+
+.icon-btn {
+  @apply flex items-center justify-center;
+  width: 42px;
+  height: 64px;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.f-header .dropdown {
+  height: 64px;
+  cursor: pointer;
+  @apply flex justify-center items-center mx-5;
+}
+</style>
